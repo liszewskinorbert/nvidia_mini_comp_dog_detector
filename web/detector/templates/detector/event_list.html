@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Zdarzenia — Dog Detector{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1>Historia detekcji</h1>
+</div>
+
+<form class="row g-2 mb-4" method="get">
+  <div class="col-auto">
+    <input type="number" step="0.01" min="0" max="1" name="min_conf"
+           class="form-control" placeholder="Min. pewność (0.0–1.0)"
+           value="{{ request.GET.min_conf }}">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-primary" type="submit">Filtruj</button>
+  </div>
+  {% if request.GET.min_conf %}
+  <div class="col-auto">
+    <a href="{% url 'detector:event_list' %}" class="btn btn-outline-secondary">Resetuj</a>
+  </div>
+  {% endif %}
+</form>
+
+<div class="row g-3">
+  {% for ev in events %}
+  <div class="col-6 col-md-3">
+    <a href="{% url 'detector:event_detail' ev.pk %}" class="text-decoration-none text-dark">
+      <div class="card h-100">
+        {% if ev.snapshot %}
+          <img src="{{ ev.snapshot.url }}" class="card-img-top snapshot-img" alt="Pies">
+        {% else %}
+          <div class="snapshot-img bg-secondary d-flex align-items-center justify-content-center text-white">
+            Brak zdjęcia
+          </div>
+        {% endif %}
+        <div class="card-body p-2">
+          <small class="text-muted d-block">{{ ev.detected_at|date:"d.m.Y H:i:s" }}</small>
+          <span class="badge bg-success confidence-badge">{{ ev.confidence_pct }}</span>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <p class="text-muted">Brak zdarzeń spełniających kryteria.</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% if is_paginated %}
+<nav class="mt-4">
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item">
+      <a class="page-link" href="?{% if request.GET.min_conf %}min_conf={{ request.GET.min_conf }}&{% endif %}page={{ page_obj.previous_page_number }}">← Poprzednia</a>
+    </li>
+    {% endif %}
+    <li class="page-item disabled">
+      <span class="page-link">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    </li>
+    {% if page_obj.has_next %}
+    <li class="page-item">
+      <a class="page-link" href="?{% if request.GET.min_conf %}min_conf={{ request.GET.min_conf }}&{% endif %}page={{ page_obj.next_page_number }}">Następna →</a>
+    </li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
+{% endblock %}

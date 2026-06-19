@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Zdarzenie #{{ event.pk }} — Dog Detector{% endblock %}
+{% block content %}
+
+<a href="{% url 'detector:event_list' %}" class="btn btn-outline-secondary mb-3">← Wróć do listy</a>
+
+<div class="row g-4">
+  <div class="col-md-8">
+    {% if event.snapshot %}
+      <div class="card p-2">
+        <img src="{{ event.snapshot.url }}"
+             class="img-fluid rounded"
+             alt="Snapshot detekcji #{{ event.pk }}"
+             style="max-height: 600px; object-fit: contain; width:100%;">
+      </div>
+    {% else %}
+      <div class="card d-flex align-items-center justify-content-center bg-secondary text-white"
+           style="height: 300px;">
+        Brak zdjęcia
+      </div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-4">
+    <div class="card p-3">
+      <h4 class="mb-3">Detekcja #{{ event.pk }}</h4>
+      <table class="table table-sm">
+        <tr>
+          <th>Data i godzina</th>
+          <td>{{ event.detected_at|date:"d.m.Y H:i:s" }}</td>
+        </tr>
+        <tr>
+          <th>Pewność</th>
+          <td><span class="badge bg-success fs-6">{{ event.confidence_pct }}</span></td>
+        </tr>
+        <tr>
+          <th>Numer klatki</th>
+          <td>{{ event.frame_number|default:"—" }}</td>
+        </tr>
+        <tr>
+          <th>Sesja</th>
+          <td>{{ event.session|default:"—" }}</td>
+        </tr>
+      </table>
+
+      {% if event.snapshot %}
+      <a href="{{ event.snapshot.url }}" target="_blank" class="btn btn-outline-primary btn-sm mt-2">
+        Otwórz zdjęcie w pełnym rozmiarze
+      </a>
+      {% endif %}
+    </div>
+
+    {% if event.session %}
+    <div class="card p-3 mt-3">
+      <h6>Sesja wizyty</h6>
+      <small class="text-muted">
+        Start: {{ event.session.start_time|date:"d.m.Y H:i:s" }}<br>
+        {% if event.session.end_time %}
+          Koniec: {{ event.session.end_time|date:"d.m.Y H:i:s" }}<br>
+        {% endif %}
+        Czas trwania: {{ event.session.duration_display }}
+      </small>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% endblock %}

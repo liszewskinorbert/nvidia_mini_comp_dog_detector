@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+
+# Środowisko wirtualne
+dog_env/
+venv/
+.venv/
+
+# Modele (za duże na GitHub)
+models/*.pt
+models/*.engine
+models/*.onnx
+yolov5/*.pt
+yolov5/*.engine
+yolov5/*.onnx
+
+# Baza danych
+web/db.sqlite3
+*.sqlite3
+
+# Logi i dane runtime
+logs/detections.csv
+logs/detector.log
+logs/*.log
+
+# Snapshoty (zdjęcia z kamerą)
+snapshots/dogs/*.jpg
+snapshots/dogs/log.txt
+snapshots/debug/*.jpg
+
+# Konfiguracja z hasłami
+app/config.env
+
+# Pliki testowe w katalogu głównym
+*.jpg
+versions_ok.txt
+tensorrt_engine_ok.txt
+
+# Kopie zapasowe
+*.bak
+*.bak2
+*.full.bak
+
+# Pliki statyczne Django (generowane przez collectstatic)
+web/staticfiles/
+
+# Pliki mediów Django (symlink do snapshots, nie commitujemy)
+web/media/
+
+# Narzędzia IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# System
+.DS_Store
+Thumbs.db

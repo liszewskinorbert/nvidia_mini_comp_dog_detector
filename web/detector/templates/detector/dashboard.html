@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Panel — Dog Detector{% endblock %}
+{% block content %}
+
+<h1 class="mb-4">Panel detekcji psa</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="value text-primary">{{ total_events }}</div>
+      <div class="text-muted small">Wszystkie detekcje</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="value text-success">{{ events_24h }}</div>
+      <div class="text-muted small">Ostatnie 24h</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="value text-info">{{ events_7d }}</div>
+      <div class="text-muted small">Ostatnie 7 dni</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card stat-card text-center p-3">
+      <div class="value text-warning">{{ avg_confidence|floatformat:1 }}%</div>
+      <div class="text-muted small">Średnia pewność</div>
+    </div>
+  </div>
+</div>
+
+{% if last_event %}
+<div class="alert alert-secondary mb-4">
+  Ostatnia detekcja: <strong>{{ last_event.detected_at|date:"d.m.Y H:i:s" }}</strong>
+  — pewność {{ last_event.confidence_pct }}
+</div>
+{% endif %}
+
+<div class="card p-3 mb-4">
+  <h5 class="mb-3">Detekcje w ostatnich 7 dniach</h5>
+  <div class="d-flex align-items-end gap-2" style="height: 140px;">
+    {% for d in by_day %}
+    <div class="d-flex flex-column align-items-center" style="flex:1; height:100%;">
+      <div class="flex-grow-1 d-flex align-items-end w-100">
+        <div class="bg-primary rounded-top bar-chart-bar w-100"
+             style="height: {% widthratio d.liczba max_by_day 120 %}px;">
+        </div>
+      </div>
+      <small class="text-muted mt-1" style="font-size:.7rem;">{{ d.dzien }}</small>
+      <small class="fw-bold" style="font-size:.75rem;">{{ d.liczba }}</small>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h5 class="mb-0">Ostatnie detekcje</h5>
+  <a href="{% url 'detector:event_list' %}" class="btn btn-sm btn-outline-primary">
+    Zobacz wszystkie →
+  </a>
+</div>
+
+<div class="row g-3">
+  {% for ev in recent_events %}
+  <div class="col-6 col-md-3">
+    <a href="{% url 'detector:event_detail' ev.pk %}" class="text-decoration-none text-dark">
+      <div class="card h-100">
+        {% if ev.snapshot %}
+          <img src="{{ ev.snapshot.url }}" class="card-img-top snapshot-img" alt="Pies">
+        {% else %}
+          <div class="snapshot-img bg-secondary d-flex align-items-center justify-content-center text-white">
+            Brak zdjęcia
+          </div>
+        {% endif %}
+        <div class="card-body p-2">
+          <small class="text-muted d-block">{{ ev.detected_at|date:"d.m.Y H:i:s" }}</small>
+          <span class="badge bg-success confidence-badge">{{ ev.confidence_pct }}</span>
+        </div>
+      </div>
+    </a>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <p class="text-muted">Brak zarejestrowanych detekcji.</p>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}
